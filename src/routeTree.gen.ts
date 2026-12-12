@@ -10,33 +10,315 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CustomersRouteImport } from './routes/customers'
+import { Route as FeedbackRouteImport } from './routes/feedback'
+import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as LegalRouteImport } from './routes/legal'
+import { Route as ListResourceRouteImport } from './routes/list-resource'
+import { Route as PartnershipRouteImport } from './routes/partnership'
+import { Route as RegisterRouteImport } from './routes/register'
+import { Route as RequestRouteImport } from './routes/request'
+import { Route as ResourcesPartnersRouteImport } from './routes/resources-partners'
+import { Route as ServicesRouteImport } from './routes/services'
+import { Route as SetPasswordRouteImport } from './routes/set-password'
+import { Route as SkilledIndividualsRouteImport } from './routes/skilled-individuals'
+import { Route as TeamRouteImport } from './routes/team'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard.index'
+import { Route as AuthenticatedDashboardActivityRouteImport } from './routes/_authenticated/dashboard.activity'
+import { Route as AuthenticatedDashboardTeamRouteImport } from './routes/_authenticated/dashboard.team'
+import { Route as AuthenticatedDashboardSubmissionsIdRouteImport } from './routes/_authenticated/dashboard.submissions.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CustomersRoute = CustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeedbackRoute = FeedbackRouteImport.update({
+  id: '/feedback',
+  path: '/feedback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HowItWorksRoute = HowItWorksRouteImport.update({
+  id: '/how-it-works',
+  path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalRoute = LegalRouteImport.update({
+  id: '/legal',
+  path: '/legal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ListResourceRoute = ListResourceRouteImport.update({
+  id: '/list-resource',
+  path: '/list-resource',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartnershipRoute = PartnershipRouteImport.update({
+  id: '/partnership',
+  path: '/partnership',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RequestRoute = RequestRouteImport.update({
+  id: '/request',
+  path: '/request',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResourcesPartnersRoute = ResourcesPartnersRouteImport.update({
+  id: '/resources-partners',
+  path: '/resources-partners',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetPasswordRoute = SetPasswordRouteImport.update({
+  id: '/set-password',
+  path: '/set-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SkilledIndividualsRoute = SkilledIndividualsRouteImport.update({
+  id: '/skilled-individuals',
+  path: '/skilled-individuals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamRoute = TeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDashboardIndexRoute =
+  AuthenticatedDashboardIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardActivityRoute =
+  AuthenticatedDashboardActivityRouteImport.update({
+    id: '/activity',
+    path: '/activity',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardTeamRoute =
+  AuthenticatedDashboardTeamRouteImport.update({
+    id: '/team',
+    path: '/team',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardSubmissionsIdRoute =
+  AuthenticatedDashboardSubmissionsIdRouteImport.update({
+    id: '/submissions/$id',
+    path: '/submissions/$id',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
+  '/customers': typeof CustomersRoute
+  '/feedback': typeof FeedbackRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/legal': typeof LegalRoute
+  '/list-resource': typeof ListResourceRoute
+  '/partnership': typeof PartnershipRoute
+  '/register': typeof RegisterRoute
+  '/request': typeof RequestRoute
+  '/resources-partners': typeof ResourcesPartnersRoute
+  '/services': typeof ServicesRoute
+  '/set-password': typeof SetPasswordRoute
+  '/skilled-individuals': typeof SkilledIndividualsRoute
+  '/team': typeof TeamRoute
+  '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
+  '/dashboard/activity': typeof AuthenticatedDashboardActivityRoute
+  '/dashboard/team': typeof AuthenticatedDashboardTeamRoute
+  '/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/dashboard/submissions/$id': typeof AuthenticatedDashboardSubmissionsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
+  '/customers': typeof CustomersRoute
+  '/feedback': typeof FeedbackRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/legal': typeof LegalRoute
+  '/list-resource': typeof ListResourceRoute
+  '/partnership': typeof PartnershipRoute
+  '/register': typeof RegisterRoute
+  '/request': typeof RequestRoute
+  '/resources-partners': typeof ResourcesPartnersRoute
+  '/services': typeof ServicesRoute
+  '/set-password': typeof SetPasswordRoute
+  '/skilled-individuals': typeof SkilledIndividualsRoute
+  '/team': typeof TeamRoute
+  '/dashboard/activity': typeof AuthenticatedDashboardActivityRoute
+  '/dashboard/team': typeof AuthenticatedDashboardTeamRoute
+  '/dashboard': typeof AuthenticatedDashboardIndexRoute
+  '/dashboard/submissions/$id': typeof AuthenticatedDashboardSubmissionsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/about': typeof AboutRoute
+  '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
+  '/customers': typeof CustomersRoute
+  '/feedback': typeof FeedbackRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/legal': typeof LegalRoute
+  '/list-resource': typeof ListResourceRoute
+  '/partnership': typeof PartnershipRoute
+  '/register': typeof RegisterRoute
+  '/request': typeof RequestRoute
+  '/resources-partners': typeof ResourcesPartnersRoute
+  '/services': typeof ServicesRoute
+  '/set-password': typeof SetPasswordRoute
+  '/skilled-individuals': typeof SkilledIndividualsRoute
+  '/team': typeof TeamRoute
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
+  '/_authenticated/dashboard/activity': typeof AuthenticatedDashboardActivityRoute
+  '/_authenticated/dashboard/team': typeof AuthenticatedDashboardTeamRoute
+  '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/_authenticated/dashboard/submissions/$id': typeof AuthenticatedDashboardSubmissionsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/auth'
+    | '/contact'
+    | '/customers'
+    | '/feedback'
+    | '/how-it-works'
+    | '/legal'
+    | '/list-resource'
+    | '/partnership'
+    | '/register'
+    | '/request'
+    | '/resources-partners'
+    | '/services'
+    | '/set-password'
+    | '/skilled-individuals'
+    | '/team'
+    | '/dashboard'
+    | '/dashboard/activity'
+    | '/dashboard/team'
+    | '/dashboard/'
+    | '/dashboard/submissions/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/about'
+    | '/auth'
+    | '/contact'
+    | '/customers'
+    | '/feedback'
+    | '/how-it-works'
+    | '/legal'
+    | '/list-resource'
+    | '/partnership'
+    | '/register'
+    | '/request'
+    | '/resources-partners'
+    | '/services'
+    | '/set-password'
+    | '/skilled-individuals'
+    | '/team'
+    | '/dashboard/activity'
+    | '/dashboard/team'
+    | '/dashboard'
+    | '/dashboard/submissions/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/about'
+    | '/auth'
+    | '/contact'
+    | '/customers'
+    | '/feedback'
+    | '/how-it-works'
+    | '/legal'
+    | '/list-resource'
+    | '/partnership'
+    | '/register'
+    | '/request'
+    | '/resources-partners'
+    | '/services'
+    | '/set-password'
+    | '/skilled-individuals'
+    | '/team'
+    | '/_authenticated/dashboard'
+    | '/_authenticated/dashboard/activity'
+    | '/_authenticated/dashboard/team'
+    | '/_authenticated/dashboard/'
+    | '/_authenticated/dashboard/submissions/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AboutRoute: typeof AboutRoute
+  AuthRoute: typeof AuthRoute
+  ContactRoute: typeof ContactRoute
+  CustomersRoute: typeof CustomersRoute
+  FeedbackRoute: typeof FeedbackRoute
+  HowItWorksRoute: typeof HowItWorksRoute
+  LegalRoute: typeof LegalRoute
+  ListResourceRoute: typeof ListResourceRoute
+  PartnershipRoute: typeof PartnershipRoute
+  RegisterRoute: typeof RegisterRoute
+  RequestRoute: typeof RequestRoute
+  ResourcesPartnersRoute: typeof ResourcesPartnersRoute
+  ServicesRoute: typeof ServicesRoute
+  SetPasswordRoute: typeof SetPasswordRoute
+  SkilledIndividualsRoute: typeof SkilledIndividualsRoute
+  TeamRoute: typeof TeamRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +330,214 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/customers': {
+      id: '/customers'
+      path: '/customers'
+      fullPath: '/customers'
+      preLoaderRoute: typeof CustomersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feedback': {
+      id: '/feedback'
+      path: '/feedback'
+      fullPath: '/feedback'
+      preLoaderRoute: typeof FeedbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/how-it-works': {
+      id: '/how-it-works'
+      path: '/how-it-works'
+      fullPath: '/how-it-works'
+      preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal': {
+      id: '/legal'
+      path: '/legal'
+      fullPath: '/legal'
+      preLoaderRoute: typeof LegalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/list-resource': {
+      id: '/list-resource'
+      path: '/list-resource'
+      fullPath: '/list-resource'
+      preLoaderRoute: typeof ListResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partnership': {
+      id: '/partnership'
+      path: '/partnership'
+      fullPath: '/partnership'
+      preLoaderRoute: typeof PartnershipRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/request': {
+      id: '/request'
+      path: '/request'
+      fullPath: '/request'
+      preLoaderRoute: typeof RequestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resources-partners': {
+      id: '/resources-partners'
+      path: '/resources-partners'
+      fullPath: '/resources-partners'
+      preLoaderRoute: typeof ResourcesPartnersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/set-password': {
+      id: '/set-password'
+      path: '/set-password'
+      fullPath: '/set-password'
+      preLoaderRoute: typeof SetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/skilled-individuals': {
+      id: '/skilled-individuals'
+      path: '/skilled-individuals'
+      fullPath: '/skilled-individuals'
+      preLoaderRoute: typeof SkilledIndividualsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/team': {
+      id: '/team'
+      path: '/team'
+      fullPath: '/team'
+      preLoaderRoute: typeof TeamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/': {
+      id: '/_authenticated/dashboard/'
+      path: '/'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof AuthenticatedDashboardIndexRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/activity': {
+      id: '/_authenticated/dashboard/activity'
+      path: '/activity'
+      fullPath: '/dashboard/activity'
+      preLoaderRoute: typeof AuthenticatedDashboardActivityRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/team': {
+      id: '/_authenticated/dashboard/team'
+      path: '/team'
+      fullPath: '/dashboard/team'
+      preLoaderRoute: typeof AuthenticatedDashboardTeamRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/submissions/$id': {
+      id: '/_authenticated/dashboard/submissions/$id'
+      path: '/submissions/$id'
+      fullPath: '/dashboard/submissions/$id'
+      preLoaderRoute: typeof AuthenticatedDashboardSubmissionsIdRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
   }
 }
 
+interface AuthenticatedDashboardRouteChildren {
+  AuthenticatedDashboardActivityRoute: typeof AuthenticatedDashboardActivityRoute
+  AuthenticatedDashboardTeamRoute: typeof AuthenticatedDashboardTeamRoute
+  AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
+  AuthenticatedDashboardSubmissionsIdRoute: typeof AuthenticatedDashboardSubmissionsIdRoute
+}
+
+const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
+  {
+    AuthenticatedDashboardActivityRoute: AuthenticatedDashboardActivityRoute,
+    AuthenticatedDashboardTeamRoute: AuthenticatedDashboardTeamRoute,
+    AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
+    AuthenticatedDashboardSubmissionsIdRoute:
+      AuthenticatedDashboardSubmissionsIdRoute,
+  }
+
+const AuthenticatedDashboardRouteWithChildren =
+  AuthenticatedDashboardRoute._addFileChildren(
+    AuthenticatedDashboardRouteChildren,
+  )
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRouteWithChildren
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRouteWithChildren,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AboutRoute: AboutRoute,
+  AuthRoute: AuthRoute,
+  ContactRoute: ContactRoute,
+  CustomersRoute: CustomersRoute,
+  FeedbackRoute: FeedbackRoute,
+  HowItWorksRoute: HowItWorksRoute,
+  LegalRoute: LegalRoute,
+  ListResourceRoute: ListResourceRoute,
+  PartnershipRoute: PartnershipRoute,
+  RegisterRoute: RegisterRoute,
+  RequestRoute: RequestRoute,
+  ResourcesPartnersRoute: ResourcesPartnersRoute,
+  ServicesRoute: ServicesRoute,
+  SetPasswordRoute: SetPasswordRoute,
+  SkilledIndividualsRoute: SkilledIndividualsRoute,
+  TeamRoute: TeamRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

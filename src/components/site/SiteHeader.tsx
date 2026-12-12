@@ -3,6 +3,7 @@ import { Menu } from "lucide-react";
 import { useState } from "react";
 
 import { Logo } from "@/components/site/Logo";
+import { ScrollProgress } from "@/components/site/ScrollProgress";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useSessionUserId } from "@/hooks/use-session";
 
@@ -96,6 +97,7 @@ export function SiteHeader() {
           </SheetContent>
         </Sheet>
       </div>
+      <ScrollProgress />
     </header>
   );
 }

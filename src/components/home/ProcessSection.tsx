@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 import { Pipeline } from "@/components/three/LazyScenes";
 import { cn } from "@/lib/utils";
@@ -53,6 +53,24 @@ export function ProcessSection() {
     return () => observer.disconnect();
   }, []);
 
+  const onKeys = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const last = STEPS.length - 1;
+    const next =
+      event.key === "ArrowRight"
+        ? Math.min(last, active + 1)
+        : event.key === "ArrowLeft"
+          ? Math.max(0, active - 1)
+          : event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? last
+              : null;
+    if (next === null) return;
+    event.preventDefault();
+    setActive(next);
+    document.getElementById(`process-tab-${next}`)?.focus();
+  };
+
   return (
     <div>
       <div
@@ -77,7 +95,9 @@ export function ProcessSection() {
             id={`process-tab-${index}`}
             aria-selected={index === active}
             aria-controls="process-panel"
+            tabIndex={index === active ? 0 : -1}
             onClick={() => setActive(index)}
+            onKeyDown={onKeys}
             className={cn(
               "rounded-2xl border px-3 py-3 text-left transition-colors",
               index === active
@@ -96,11 +116,26 @@ export function ProcessSection() {
         aria-labelledby={`process-tab-${active}`}
         className="mt-4 rounded-3xl border border-border bg-card p-6 sm:p-8"
       >
-        <p className="eyebrow text-ember">
-          Step {active + 1} of {STEPS.length}
-        </p>
-        <h3 className="mt-2 text-2xl font-bold">{step.name}</h3>
-        <p className="mt-3 max-w-3xl text-lg text-muted-foreground">{step.text}</p>
+        <div
+          className="h-1 overflow-hidden rounded-full bg-muted"
+          role="progressbar"
+          aria-label="Progress through the steps"
+          aria-valuemin={1}
+          aria-valuemax={STEPS.length}
+          aria-valuenow={active + 1}
+        >
+          <div
+            className="h-full origin-left rounded-full bg-ember transition-transform duration-500 ease-out"
+            style={{ transform: `scaleX(${(active + 1) / STEPS.length})` }}
+          />
+        </div>
+        <div key={active} className="mt-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <p className="eyebrow text-ember">
+            Step {active + 1} of {STEPS.length}
+          </p>
+          <h3 className="mt-2 text-2xl font-bold">{step.name}</h3>
+          <p className="mt-3 max-w-3xl text-lg text-muted-foreground">{step.text}</p>
+        </div>
         <div className="mt-6 flex gap-3">
           <button
             type="button"

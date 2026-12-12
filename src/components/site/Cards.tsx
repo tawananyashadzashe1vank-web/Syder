@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Reveal } from "@/components/site/Reveal";
+import { TiltCard } from "@/components/site/TiltCard";
 
 export function FeatureGrid({
   items,
@@ -14,13 +15,15 @@ export function FeatureGrid({
     <div className={columns === 3 ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-3" : "grid gap-4 sm:grid-cols-2"}>
       {items.map((item, index) => (
         <Reveal key={item.title} delay={index * 70}>
-          <article className="h-full rounded-3xl border border-border bg-card p-6 transition-shadow hover:shadow-lift">
-            <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
-              <item.icon className="size-5" />
-            </span>
-            <h3 className="mt-5 text-xl font-bold">{item.title}</h3>
-            <p className="mt-2 text-muted-foreground">{item.text}</p>
-          </article>
+          <TiltCard className="rounded-3xl border border-border bg-card p-6">
+            <article>
+              <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-accent text-accent-foreground transition-colors group-hover/tilt:bg-ember group-hover/tilt:text-ember-foreground">
+                <item.icon className="size-5" />
+              </span>
+              <h3 className="mt-5 text-xl font-bold">{item.title}</h3>
+              <p className="mt-2 text-muted-foreground">{item.text}</p>
+            </article>
+          </TiltCard>
         </Reveal>
       ))}
     </div>

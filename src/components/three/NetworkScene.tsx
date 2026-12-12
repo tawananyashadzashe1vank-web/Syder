@@ -23,6 +23,7 @@ function Network({ focus, animate, onReady }: SceneProps) {
   const lines = useRef<THREE.LineSegments>(null);
   const activation = useRef(new Float32Array(NODE_COUNT));
   const pointer = useRef({ x: 0, y: 0, inside: false });
+  const burst = useRef<{ x: number; y: number } | null>(null);
   const pulseClock = useRef(0);
   const pulseIndex = useRef(11);
   const ready = useRef(false);
@@ -61,8 +62,19 @@ function Network({ focus, animate, onReady }: SceneProps) {
       const y = -(((event.clientY - rect.top) / rect.height) * 2 - 1);
       pointer.current = { x, y, inside: Math.abs(x) <= 1 && Math.abs(y) <= 1 };
     };
+    // A click or tap anywhere over the scene sends a wave through the network.
+    const onDown = (event: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      const y = -(((event.clientY - rect.top) / rect.height) * 2 - 1);
+      if (Math.abs(x) <= 1 && Math.abs(y) <= 1) burst.current = { x, y };
+    };
     window.addEventListener("pointermove", onMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onMove);
+    window.addEventListener("pointerdown", onDown, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onDown);
+    };
   }, [gl]);
 
   const scratch = useMemo(
@@ -90,11 +102,12 @@ function Network({ focus, animate, onReady }: SceneProps) {
       const targetZ = pointer.current.inside ? -pointer.current.x * 0.05 : 0;
       root.rotation.x += (targetX - root.rotation.x) * Math.min(1, dt * 2);
       root.rotation.z += (targetZ - root.rotation.z) * Math.min(1, dt * 2);
+      // The network drifts up slightly as the visitor scrolls past it.
+      root.position.y = 0.1 + Math.min(window.scrollY, 900) * 0.0012;
       root.updateMatrixWorld();
 
-      // The pointer wakes the nodes it passes over.
-      if (pointer.current.inside) {
-        scratch.ndc.set(pointer.current.x, pointer.current.y, 0.5).unproject(camera);
+      const wake = (x: number, y: number, reachSq: number) => {
+        scratch.ndc.set(x, y, 0.5).unproject(camera);
         scratch.ray.origin.copy(camera.position);
         scratch.ray.direction.copy(scratch.ndc).sub(camera.position).normalize();
         for (let i = 0; i < NODE_COUNT; i += 1) {
@@ -105,8 +118,14 @@ function Network({ focus, animate, onReady }: SceneProps) {
               layout.positions[i * 3 + 2] ?? 0,
             )
             .applyMatrix4(root.matrixWorld);
-          if (scratch.ray.distanceSqToPoint(scratch.world) < 0.3) values[i] = 1;
+          if (scratch.ray.distanceSqToPoint(scratch.world) < reachSq) values[i] = 1;
         }
+      };
+      // The pointer wakes the nodes it passes over; a click wakes a wide patch at once.
+      if (pointer.current.inside) wake(pointer.current.x, pointer.current.y, 0.3);
+      if (burst.current) {
+        wake(burst.current.x, burst.current.y, 2.4);
+        burst.current = null;
       }
 
       // A quiet heartbeat so the network keeps activating on its own.

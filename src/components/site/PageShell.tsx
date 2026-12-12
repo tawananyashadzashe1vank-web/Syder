@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
+import { trackSpotlight } from "@/components/site/spotlight";
 import { cn } from "@/lib/utils";
 
 export function PageShell({ children }: { children: ReactNode }) {
@@ -30,9 +31,13 @@ export function PageHero({
   children?: ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden bg-ink text-ink-foreground">
+    <section
+      onPointerMove={trackSpotlight}
+      className="relative overflow-hidden bg-ink text-ink-foreground"
+    >
       <div className="hero-fallback absolute inset-0 opacity-70" aria-hidden="true" />
       <div className="ink-grid absolute inset-0 opacity-40" aria-hidden="true" />
+      <div className="spotlight-glow pointer-events-none absolute inset-0" aria-hidden="true" />
       <div className="relative mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-28">
         <p className="eyebrow text-ember">{eyebrow}</p>
         <h1 className="mt-4 max-w-3xl text-4xl font-bold leading-[1.05] text-balance sm:text-5xl lg:text-6xl">

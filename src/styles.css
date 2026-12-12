@@ -222,3 +222,19 @@
   animation: pulse-ring 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
 }
 
+
+@utility tilt-glow {
+  background: radial-gradient(
+    300px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+    color-mix(in oklab, var(--ember) 18%, transparent),
+    transparent 70%
+  );
+}
+
+@utility spotlight-glow {
+  background: radial-gradient(
+    520px circle at var(--spot-x, 72%) var(--spot-y, 30%),
+    color-mix(in oklab, var(--ember) 20%, transparent),
+    transparent 70%
+  );
+}

@@ -2,10 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Boxes, Handshake, Hammer, Search } from "lucide-react";
 import { useState } from "react";
 
+import { PathFinder } from "@/components/home/PathFinder";
 import { ProcessSection } from "@/components/home/ProcessSection";
 import { RoleSelector } from "@/components/home/RoleSelector";
 import { CtaLink, PageShell, Section, SectionHeading } from "@/components/site/PageShell";
 import { Reveal } from "@/components/site/Reveal";
+import { trackSpotlight } from "@/components/site/spotlight";
+import { TiltCard } from "@/components/site/TiltCard";
 import { HeroNetwork } from "@/components/three/LazyScenes";
 
 const DESCRIPTION =
@@ -87,7 +90,7 @@ function Index() {
             opportunities. Tell us who you are, and we'll take you to the right place.
           </p>
           <p className="mt-3 hidden text-sm text-ink-muted/80 md:block">
-            Move your pointer across the network to wake it up.
+            Move your pointer across the network to wake it up, and click to send a pulse through it.
           </p>
           <div className="mt-12">
             <RoleSelector onFocusRole={setFocus} />
@@ -124,8 +127,8 @@ function Index() {
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PATHS.map((path, index) => (
             <Reveal key={path.title} delay={index * 80}>
-              <article className="flex h-full flex-col rounded-3xl border border-border bg-card p-6 transition-shadow hover:shadow-lift">
-                <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
+              <TiltCard className="rounded-3xl border border-border bg-card p-6">
+                <span className="inline-flex size-11 items-center justify-center self-start rounded-2xl bg-accent text-accent-foreground transition-colors group-hover/tilt:bg-ember group-hover/tilt:text-ember-foreground">
                   <path.icon className="size-5" />
                 </span>
                 <h3 className="mt-5 text-xl font-bold">{path.title}</h3>
@@ -135,13 +138,31 @@ function Index() {
                     {path.cta}
                   </CtaLink>
                 </div>
-              </article>
+              </TiltCard>
             </Reveal>
           ))}
         </div>
       </Section>
 
-      <Section tone="ink" className="relative overflow-hidden">
+      <Section>
+        <Reveal>
+          <SectionHeading
+            eyebrow="Not sure where to start?"
+            title="Find your way in with two taps"
+            lead="Say what brings you here and we will point you to the right form."
+          />
+        </Reveal>
+        <Reveal delay={100}>
+          <PathFinder />
+        </Reveal>
+      </Section>
+
+      <section
+        onPointerMove={trackSpotlight}
+        className="relative overflow-hidden bg-ink text-ink-foreground"
+      >
+        <div className="spotlight-glow pointer-events-none absolute inset-0" aria-hidden="true" />
+        <div className="relative mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-24">
         <Reveal>
           <div className="grid items-end gap-8 lg:grid-cols-[1.4fr_1fr]">
             <div>
@@ -161,7 +182,8 @@ function Index() {
             </div>
           </div>
         </Reveal>
-      </Section>
+        </div>
+      </section>
     </PageShell>
   );
 }

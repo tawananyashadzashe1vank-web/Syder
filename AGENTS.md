@@ -45,3 +45,14 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## Architecture
+
+- Every public form is one entry in `src/lib/forms/definitions.ts`; the same definition drives the form UI, server validation (`schema.ts`) and the dashboard's answer list. Why: one place to add or change a field.
+- Public submissions are written only by `submitForm` (server function, service client). No anon table access. Why: visitors must never read records.
+- The record is saved before any email is attempted; alert outcomes go to `notifications` and can be retried. Why: email failure must never lose a submission.
+- Staff read/update records from the browser client under RLS; `my_queues()` in the database decides queue access and `queuesForStaff` in `src/lib/workflow.ts` mirrors it for the UI. Change both together.
+- Status/assignment/note history is written by database triggers, not app code. Why: the audit log cannot be skipped.
+- Staff accounts are created only by invitation (`src/lib/staff.server.ts`); public sign-up is disabled. `/auth` is the staff login; the dashboard lives under `src/routes/_authenticated/`.
+- three.js scenes live in `src/components/three/` and load only through `LazyScenes.tsx` (ClientOnly + lazy). Why: pages are server-rendered and must work without WebGL.
+- Scene simulation that can be tested (`network-data.ts`) imports neither React nor three.

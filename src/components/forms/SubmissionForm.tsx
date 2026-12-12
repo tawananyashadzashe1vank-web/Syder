@@ -16,7 +16,15 @@ function formatSize(bytes: number): string {
   return bytes < 1024 * 1024 ? `${Math.ceil(bytes / 1024)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-function Success({ reference, onAgain }: { reference: string; onAgain: () => void }) {
+function Success({
+  reference,
+  missingFiles,
+  onAgain,
+}: {
+  reference: string;
+  missingFiles: string[];
+  onAgain: () => void;
+}) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(reference);
@@ -48,6 +56,25 @@ function Success({ reference, onAgain }: { reference: string; onAgain: () => voi
           <Copy className="size-4" />
         </button>
       </div>
+      {missingFiles.length > 0 ? (
+        <div role="alert" className="mx-auto mt-6 max-w-md rounded-2xl border border-destructive/50 p-4 text-left text-sm">
+          <p className="font-semibold">Your answers were saved, but these files were not:</p>
+          <ul className="mt-2 list-disc pl-5">
+            {missingFiles.map((name) => (
+              <li key={name} className="break-words">
+                {name}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2">
+            Please do not submit the form again. Send the files through the{" "}
+            <Link to="/contact" className="font-semibold underline underline-offset-4">
+              contact page
+            </Link>{" "}
+            and quote your reference number.
+          </p>
+        </div>
+      ) : null}
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link to="/" className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">
           Back to home
@@ -72,6 +99,7 @@ export function SubmissionForm({ formId }: { formId: QueueId }) {
   const [files, setFiles] = useState<File[]>([]);
   const [trap, setTrap] = useState("");
   const [reference, setReference] = useState<string | null>(null);
+  const [missingFiles, setMissingFiles] = useState<string[]>([]);
   const top = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const submit = useServerFn(submitForm);
@@ -80,6 +108,7 @@ export function SubmissionForm({ formId }: { formId: QueueId }) {
     mutationFn: (payload: FormData) => submit({ data: payload }),
     onSuccess: (result) => {
       if (result.ok) {
+        setMissingFiles(result.missingFiles);
         setReference(result.reference);
         top.current?.scrollIntoView({ block: "start" });
       } else {
@@ -165,41 +194,41 @@ export function SubmissionForm({ formId }: { formId: QueueId }) {
   if (reference !== null) {
     return (
       <div ref={top} className="scroll-mt-24">
-        <Success reference={reference} onAgain={reset} />
+        <Success reference={reference} missingFiles={missingFiles} onAgain={reset} />
       </div>
     );
   }
 
   return (
     <div ref={top} className="scroll-mt-24">
-      {multiStep ? (
-        <ol className="mb-6 grid gap-2" style={{ gridTemplateColumns: `repeat(${form.steps.length}, minmax(0, 1fr))` }}>
-          {form.steps.map((item, index) => (
-            <li key={item.title} aria-current={index === stepIndex ? "step" : undefined}>
-              <span
-                className={cn(
-                  "block h-1.5 rounded-full transition-colors",
-                  index <= stepIndex ? "bg-ember" : "bg-border",
-                )}
-              />
-              <span
-                className={cn(
-                  "mt-2 block truncate text-xs font-semibold",
-                  index === stepIndex ? "text-foreground" : "text-muted-foreground",
-                )}
-              >
-                {index + 1}. {item.title}
-              </span>
-            </li>
-          ))}
-        </ol>
-      ) : null}
       <form
         onSubmit={onSubmit}
         noValidate
         className="rounded-3xl border border-border bg-card p-6 shadow-lift sm:p-10"
         aria-label={form.title}
       >
+        {multiStep ? (
+          <ol className="mb-8 grid gap-2" style={{ gridTemplateColumns: `repeat(${form.steps.length}, minmax(0, 1fr))` }}>
+            {form.steps.map((item, index) => (
+              <li key={item.title} aria-current={index === stepIndex ? "step" : undefined}>
+                <span
+                  className={cn(
+                    "block h-1.5 rounded-full transition-colors",
+                    index <= stepIndex ? "bg-ember" : "bg-border",
+                  )}
+                />
+                <span
+                  className={cn(
+                    "mt-2 block truncate text-xs font-semibold",
+                    index === stepIndex ? "text-foreground" : "text-muted-foreground",
+                  )}
+                >
+                  {index + 1}. {item.title}
+                </span>
+              </li>
+            ))}
+          </ol>
+        ) : null}
         {multiStep ? (
           <div className="mb-8">
             <p className="eyebrow text-ember">

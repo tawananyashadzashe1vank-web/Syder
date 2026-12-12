@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { AlertTriangle, Loader2, Search } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -112,7 +112,15 @@ function Overview() {
   const staffName = useStaffNames();
   const [text, setText] = useState(search.q ?? "");
 
-  useEffect(() => setText(search.q ?? ""), [search.q]);
+  // Follow the address bar when it changes from elsewhere (a queue link, the back button),
+  // but never overwrite what the person typed after their own search.
+  const submitted = useRef(search.q ?? "");
+  useEffect(() => {
+    const current = search.q ?? "";
+    if (current === submitted.current) return;
+    submitted.current = current;
+    setText(current);
+  }, [search.q]);
 
   const queue = isQueueId(search.queue) ? search.queue : undefined;
   const status = isStatusId(search.status) ? search.status : undefined;
@@ -206,6 +214,7 @@ function Overview() {
         className="mt-6 grid gap-3 rounded-2xl border border-border bg-card p-4 md:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]"
         onSubmit={(event) => {
           event.preventDefault();
+          submitted.current = text.trim();
           void navigate({
             to: ".",
             search: (prev) => {

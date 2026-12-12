@@ -1,9 +1,9 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, Download, Loader2 } from "lucide-react";
-import { useEffect, useRef } from "react";
 import { toast } from "sonner";
+import { z } from "zod";
 
 import { NotesPanel } from "@/components/dashboard/NotesPanel";
 import { formatDateTime, StatusBadge } from "@/components/dashboard/StatusBadge";
@@ -19,6 +19,20 @@ export const Route = createFileRoute("/_authenticated/dashboard/submissions/$id"
   component: SubmissionDetail,
 });
 
+// Opening a record goes through the database function that records the access before it
+// returns the answers; the full answers cannot be read any other way.
+const recordSchema = z.object({
+  id: z.string(),
+  reference: z.string().nullable(),
+  queue: z.string(),
+  status: z.string(),
+  data: z.record(z.string(), z.unknown()),
+  assigned_to: z.string().nullable(),
+  assigned_department: z.string().nullable(),
+  decline_reason: z.string().nullable(),
+  created_at: z.string(),
+});
+
 function answerText(value: unknown): string {
   if (typeof value === "boolean") return value ? "Yes" : "No";
   if (Array.isArray(value)) return value.filter((item) => typeof item === "string").join(", ");
@@ -28,16 +42,17 @@ function answerText(value: unknown): string {
 function SubmissionDetail() {
   const { id } = Route.useParams();
   const access = useQuery(staffAccessOptions);
+  const queryClient = useQueryClient();
   const staffName = useStaffNames();
-  const logged = useRef<string | null>(null);
   const open = useServerFn(openAttachment);
 
   const submission = useQuery({
     queryKey: ["submission", id],
     queryFn: async () => {
-      const { data, error } = await supabase.from("submissions").select("*").eq("id", id).maybeSingle();
+      const { data, error } = await supabase.rpc("open_submission", { _id: id });
       if (error) throw new Error("The record could not be loaded.");
-      return data;
+      if (data === null) return null;
+      return recordSchema.parse(data);
     },
   });
   const attachments = useQuery({
@@ -54,6 +69,8 @@ function SubmissionDetail() {
   });
   const activity = useQuery({
     queryKey: ["submission-activity", id],
+    // Wait until the record has been opened, so the "opened" entry is already in the list.
+    enabled: submission.isSuccess,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("activity_log")
@@ -67,22 +84,13 @@ function SubmissionDetail() {
   });
 
   const userId = access.data?.userId;
-  const found = submission.data?.id;
-  useEffect(() => {
-    // Opening a record is itself recorded, once per visit.
-    if (!userId || !found || logged.current === found) return;
-    logged.current = found;
-    void supabase
-      .from("activity_log")
-      .insert({ submission_id: found, actor_id: userId, action: "viewed" })
-      .then(() => undefined);
-  }, [userId, found]);
 
   const download = useMutation({
     mutationFn: (attachmentId: string) => open({ data: { attachmentId } }),
-    onSuccess: (result) => {
+    onSuccess: async (result) => {
       if (result.ok) window.open(result.url, "_blank", "noopener");
       else toast.error(result.error);
+      await queryClient.invalidateQueries({ queryKey: ["submission-activity", id] });
     },
     onError: () => toast.error("The file could not be opened."),
   });
@@ -111,11 +119,9 @@ function SubmissionDetail() {
   }
 
   const form = isQueueId(record.queue) ? FORMS[record.queue] : null;
-  const data = record.data;
-  const answers =
-    form && typeof data === "object" && data !== null && !Array.isArray(data)
-      ? allFields(form).map((field) => ({ label: field.label, value: answerText(data[field.name]) }))
-      : [];
+  const answers = form
+    ? allFields(form).map((field) => ({ label: field.label, value: answerText(record.data[field.name]) }))
+    : [];
 
   return (
     <div>

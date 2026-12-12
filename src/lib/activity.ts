@@ -29,6 +29,10 @@ export function describeActivity(
       const department = read(details, "department");
       return `Assigned to ${person ? staffName(person) : "nobody"} · ${departmentLabel(department)}`;
     }
+    case "decline_reason_changed":
+      return `Changed the decline reason to: ${read(details, "to") ?? "(removed)"}`;
+    case "attachment_failed":
+      return `Attachment ${read(details, "file") ?? ""} could not be saved when the form was sent`;
     case "note_added":
       return "Added an internal note";
     case "communication_logged":

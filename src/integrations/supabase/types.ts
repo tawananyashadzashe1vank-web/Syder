@@ -286,6 +286,7 @@ export type Database = {
       }
       is_active_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       my_queues: { Args: Record<PropertyKey, never>; Returns: string[] }
+      open_submission: { Args: { _id: string }; Returns: Json }
       submission_counts: {
         Args: Record<PropertyKey, never>
         Returns: {

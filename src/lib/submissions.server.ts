@@ -63,7 +63,7 @@ export async function storeSubmission(input: {
   files: File[];
   isBot: boolean;
   origin: string;
-}): Promise<{ ok: true; reference: string } | { ok: false }> {
+}): Promise<{ ok: true; reference: string; missingFiles: string[] } | { ok: false }> {
   const form = FORMS[input.queue];
   const { data: row, error } = await supabaseAdmin
     .from("submissions")
@@ -84,26 +84,42 @@ export async function storeSubmission(input: {
     return { ok: false };
   }
 
+  // A file that cannot be stored is never dropped silently: staff see it in the record's
+  // history and the visitor is told which files to send again.
+  const missingFiles: string[] = [];
   for (const file of input.files) {
     const path = `${row.id}/${crypto.randomUUID()}-${safeFileName(file.name)}`;
     const upload = await supabaseAdmin.storage
       .from("attachments")
       .upload(path, file, { contentType: file.type, upsert: false });
+    let saved = !upload.error;
     if (upload.error) {
       console.error("attachment upload failed", upload.error.message);
-      continue;
+    } else {
+      const record = await supabaseAdmin.from("submission_attachments").insert({
+        submission_id: row.id,
+        path,
+        file_name: file.name.slice(0, 200),
+        mime_type: file.type,
+        size_bytes: file.size,
+      });
+      if (record.error) {
+        console.error("attachment record failed", record.error.message);
+        await supabaseAdmin.storage.from("attachments").remove([path]);
+        saved = false;
+      }
     }
-    const saved = await supabaseAdmin.from("submission_attachments").insert({
-      submission_id: row.id,
-      path,
-      file_name: file.name.slice(0, 200),
-      mime_type: file.type,
-      size_bytes: file.size,
-    });
-    if (saved.error) console.error("attachment record failed", saved.error.message);
+    if (!saved) {
+      missingFiles.push(file.name.slice(0, 200));
+      await supabaseAdmin.from("activity_log").insert({
+        submission_id: row.id,
+        action: "attachment_failed",
+        details: { file: file.name.slice(0, 200) },
+      });
+    }
   }
 
-  if (input.isBot) return { ok: true, reference: row.reference };
+  if (input.isBot) return { ok: true, reference: row.reference, missingFiles };
 
   const { data: notification, error: notificationError } = await supabaseAdmin
     .from("notifications")
@@ -112,7 +128,7 @@ export async function storeSubmission(input: {
     .single();
   if (notificationError || !notification) {
     console.error("notification record failed", notificationError?.message);
-    return { ok: true, reference: row.reference };
+    return { ok: true, reference: row.reference, missingFiles };
   }
   await sendStaffAlert({
     notificationId: notification.id,
@@ -123,5 +139,5 @@ export async function storeSubmission(input: {
     origin: input.origin,
     attempt: 1,
   });
-  return { ok: true, reference: row.reference };
+  return { ok: true, reference: row.reference, missingFiles };
 }
